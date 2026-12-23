@@ -1,6 +1,7 @@
 package com.creditassistant.validation;
 
 import com.creditassistant.model.CreditProfile;
+import com.creditassistant.model.LoanAffordabilityInput;
 import com.creditassistant.model.LoanType;
 
 import java.util.ArrayList;
@@ -101,6 +102,62 @@ public final class InputValidator {
             errors.add("Loan type must be specified.");
         }
         addIfPresent(errors, validateRecentApplications(profile.recentApplicationsLast6Months()));
+        return errors;
+    }
+
+    public static String validateMonthlyIncome(double income) {
+        if (!Double.isFinite(income)) {
+            return "Monthly income must be a valid finite number.";
+        }
+        if (income <= 0) {
+            return "Monthly income must be greater than 0.";
+        }
+        if (income > MAX_MONETARY_AMOUNT) {
+            return "Monthly income seems unrealistically high (max Rs. 10,00,00,000).";
+        }
+        return null;
+    }
+
+    public static String validateCurrentEmis(double currentEmis) {
+        if (!Double.isFinite(currentEmis)) {
+            return "Current EMIs must be a valid finite number.";
+        }
+        if (currentEmis < 0) {
+            return "Current EMIs cannot be negative. Enter 0 if you have none.";
+        }
+        if (currentEmis > MAX_MONETARY_AMOUNT) {
+            return "Current EMIs seem unrealistically high (max Rs. 10,00,00,000).";
+        }
+        return null;
+    }
+
+    public static String validateProposedEmi(double proposedEmi) {
+        if (!Double.isFinite(proposedEmi)) {
+            return "Proposed EMI must be a valid finite number.";
+        }
+        if (proposedEmi <= 0) {
+            return "Proposed EMI must be greater than 0.";
+        }
+        if (proposedEmi > MAX_MONETARY_AMOUNT) {
+            return "Proposed EMI seems unrealistically high (max Rs. 10,00,00,000).";
+        }
+        return null;
+    }
+
+    /**
+     * Validates a {@link LoanAffordabilityInput} and returns all error messages found.
+     * An empty list means the input is valid.
+     */
+    public static List<String> validateAffordabilityInput(LoanAffordabilityInput input) {
+        List<String> errors = new ArrayList<>();
+        if (input == null) {
+            errors.add("Loan affordability input cannot be null.");
+            return errors;
+        }
+
+        addIfPresent(errors, validateMonthlyIncome(input.monthlyIncome()));
+        addIfPresent(errors, validateCurrentEmis(input.currentMonthlyEmis()));
+        addIfPresent(errors, validateProposedEmi(input.proposedMonthlyEmi()));
         return errors;
     }
 

@@ -15,6 +15,7 @@ A simple, rule-based Java console application that helps first-time borrowers, s
   5. Recent Applications
 - **Clear reason** explaining every rating.
 - **Prioritised Top 3 Actions** ranked by `severity × impact weight` (with higher-weight tie-breaking).
+- **Can I Afford This Loan?** check using monthly income, current EMIs, and proposed EMI to classify a new loan as `Safe`, `Risky`, or `Avoid` (with safe EMI headroom guidance).
 - **Readable terminal report** plus a built-in demo profile option.
 - **Zero external dependencies** — runs with standard JDK 17/21 (`javac` and `java`).
 
@@ -26,10 +27,13 @@ credit-score-assistant/
 └── src/com/creditassistant/
     ├── Main.java                       # Interactive CLI menu & user prompts
     ├── model/
+    │   ├── AffordabilityRating.java    # SAFE / RISKY / AVOID labels
     │   ├── CreditProfile.java          # Validated user inputs (Java record)
     │   ├── CreditReport.java           # Final report & overall habit summary
     │   ├── FactorAssessment.java       # Per-factor rating, reason & action
     │   ├── FactorName.java             # The 5 factors and prioritisation weights
+    │   ├── LoanAffordabilityInput.java # Income & EMI inputs (Java record)
+    │   ├── LoanAffordabilityResult.java# Verdict, headroom & advice
     │   ├── LoanType.java               # NONE / SECURED / UNSECURED / BOTH
     │   └── Rating.java                 # EXCELLENT .. CRITICAL with severity
     ├── validation/
@@ -41,7 +45,8 @@ credit-score-assistant/
     │   ├── CreditAgeEvaluator.java
     │   ├── CreditMixEvaluator.java
     │   ├── RecentApplicationsEvaluator.java
-    │   └── CreditReportService.java    # Evaluation orchestration & ranking
+    │   ├── CreditReportService.java    # Evaluation orchestration & ranking
+    │   └── LoanAffordabilityService.java# FOIR-based Safe / Risky / Avoid check
     ├── cli/
     │   ├── ConsoleInputReader.java     # Safe retry-loop Scanner wrapper
     │   └── ReportFormatter.java        # Clean ASCII report renderer
@@ -82,11 +87,16 @@ Equal scores tie-break by higher `rating.severity`, then higher `priorityWeight`
 | Credit Mix | 10 | Card + secured loan | Card + unsecured loan | Card only / secured only | None / unsecured only | — |
 | Recent Applications | 10 | 0 apps | 1 app | 2 apps | 3–4 apps | 5+ apps |
 
-## Extending Later: "Can I Afford This Loan?"
+## "Can I Afford This Loan?" Thresholds (FOIR)
 
-This core prototype intentionally keeps the optional affordability check out for now, while keeping extension points clean:
+Total monthly obligation ratio:
 
-1. Add a model record (e.g., `LoanAffordabilityInput` / `LoanAffordabilityResult`) under `model/`.
-2. Add validation helpers for monthly income, existing EMIs, and proposed EMI in `validation/InputValidator.java`.
-3. Add a `LoanAffordabilityService` under `service/` that classifies the loan as `SAFE`, `RISKY`, or `AVOID` using Debt-to-Income (FOIR) thresholds.
-4. Wire a new menu entry in `Main.java` reusing `ConsoleInputReader` for input prompts.
+```text
+FOIR (%) = ((currentMonthlyEmis + proposedMonthlyEmi) / monthlyIncome) × 100
+```
+
+| Total EMI / Income Ratio | Verdict | Guidance |
+| --- | --- | --- |
+| ≤ 35% | **Safe** | Comfortable room left for household expenses and savings |
+| > 35% to 50% | **Risky** | Tight budget; shows maximum EMI to stay within 35% |
+| > 50% (or > 100% deficit) | **Avoid** | Overstretched obligation; shows shortfall if exceeding income |

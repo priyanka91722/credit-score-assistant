@@ -4,8 +4,11 @@ import com.creditassistant.cli.ConsoleInputReader;
 import com.creditassistant.cli.ReportFormatter;
 import com.creditassistant.model.CreditProfile;
 import com.creditassistant.model.CreditReport;
+import com.creditassistant.model.LoanAffordabilityInput;
+import com.creditassistant.model.LoanAffordabilityResult;
 import com.creditassistant.model.LoanType;
 import com.creditassistant.service.CreditReportService;
+import com.creditassistant.service.LoanAffordabilityService;
 import com.creditassistant.validation.InputValidator;
 
 import java.util.NoSuchElementException;
@@ -18,11 +21,16 @@ public class Main {
 
     private final ConsoleInputReader input;
     private final CreditReportService reportService;
+    private final LoanAffordabilityService affordabilityService;
     private final ReportFormatter formatter;
 
-    public Main(ConsoleInputReader input, CreditReportService reportService, ReportFormatter formatter) {
+    public Main(ConsoleInputReader input,
+                CreditReportService reportService,
+                LoanAffordabilityService affordabilityService,
+                ReportFormatter formatter) {
         this.input = input;
         this.reportService = reportService;
+        this.affordabilityService = affordabilityService;
         this.formatter = formatter;
     }
 
@@ -31,6 +39,7 @@ public class Main {
             Main app = new Main(
                     new ConsoleInputReader(scanner),
                     new CreditReportService(),
+                    new LoanAffordabilityService(),
                     new ReportFormatter()
             );
             app.run();
@@ -46,16 +55,18 @@ public class Main {
         while (running) {
             System.out.println("MAIN MENU");
             System.out.println("  1. Assess my credit profile");
-            System.out.println("  2. View a sample report (demo profile)");
-            System.out.println("  3. About & limitations");
-            System.out.println("  4. Exit");
+            System.out.println("  2. Can I afford this loan?");
+            System.out.println("  3. View a sample report (demo profile)");
+            System.out.println("  4. About & limitations");
+            System.out.println("  5. Exit");
 
-            int choice = input.readMenuChoice("Select an option (1-4): ", 1, 4);
+            int choice = input.readMenuChoice("Select an option (1-5): ", 1, 5);
             switch (choice) {
                 case 1 -> handleAssessment();
-                case 2 -> handleDemoReport();
-                case 3 -> printAbout();
-                case 4 -> {
+                case 2 -> handleLoanAffordability();
+                case 3 -> handleDemoReport();
+                case 4 -> printAbout();
+                case 5 -> {
                     running = false;
                     System.out.println("\nThank you for using Credit Score Improvement Assistant. Borrow responsibly!");
                 }
@@ -119,6 +130,34 @@ public class Main {
         System.out.println(formatter.format(report));
     }
 
+    private void handleLoanAffordability() {
+        System.out.println("\n--- Can I Afford This Loan? ---");
+
+        double monthlyIncome = input.readDouble(
+                "Net monthly income in Rs.: ",
+                InputValidator::validateMonthlyIncome
+        );
+
+        double currentEmis = input.readDouble(
+                "Current total monthly EMIs in Rs. (enter 0 if none): ",
+                InputValidator::validateCurrentEmis
+        );
+
+        double proposedEmi = input.readDouble(
+                "Proposed new loan EMI in Rs.: ",
+                InputValidator::validateProposedEmi
+        );
+
+        LoanAffordabilityInput affordabilityInput = new LoanAffordabilityInput(
+                monthlyIncome,
+                currentEmis,
+                proposedEmi
+        );
+
+        LoanAffordabilityResult result = affordabilityService.evaluate(affordabilityInput);
+        System.out.println(formatter.formatAffordability(result));
+    }
+
     private void handleDemoReport() {
         CreditProfile demoProfile = new CreditProfile(
                 100_000.0,
@@ -148,15 +187,15 @@ public class Main {
                   4. Credit Mix           - balance of cards and running loans
                   5. Recent Applications  - new applications in the last 6 months
 
+                Loan affordability check:
+                  - Uses monthly income, current EMIs, and proposed EMI to classify a
+                    new loan as Safe (<= 35% FOIR), Risky (35-50%), or Avoid (> 50%).
+
                 Limitations:
                   - Uses user-entered data and rule-based logic only.
                   - Does NOT fetch credit bureau reports.
                   - Does NOT calculate an actual CIBIL score.
-                  - Does NOT guarantee score improvement.
-
-                Planned optional module (future extension):
-                  - "Can I Afford This Loan?" affordability check using monthly income,
-                    existing EMIs, and proposed EMI.
+                  - Does NOT guarantee score improvement or loan approval.
                 """);
     }
 

@@ -1,8 +1,11 @@
 package com.creditassistant.cli;
 
+import com.creditassistant.model.AffordabilityRating;
 import com.creditassistant.model.CreditProfile;
 import com.creditassistant.model.CreditReport;
 import com.creditassistant.model.FactorAssessment;
+import com.creditassistant.model.LoanAffordabilityInput;
+import com.creditassistant.model.LoanAffordabilityResult;
 import com.creditassistant.model.Rating;
 
 import java.text.DecimalFormat;
@@ -107,6 +110,56 @@ public class ReportFormatter {
         }
     }
 
+    public String formatAffordability(LoanAffordabilityResult result) {
+        LoanAffordabilityInput in = result.input();
+        StringBuilder out = new StringBuilder();
+        String heavyRule = "=".repeat(LINE_WIDTH);
+        String lightRule = "-".repeat(LINE_WIDTH);
+
+        out.append('\n').append(heavyRule).append('\n');
+        out.append(center("LOAN AFFORDABILITY CHECK")).append('\n');
+        out.append(heavyRule).append('\n');
+
+        out.append("ENTERED DETAILS\n");
+        out.append(String.format("  - Monthly Income     : Rs. %s%n", AMT_FORMAT.format(in.monthlyIncome())));
+        out.append(String.format("  - Current EMIs       : Rs. %s (%s%% of income)%n",
+                AMT_FORMAT.format(in.currentMonthlyEmis()),
+                PCT_FORMAT.format(in.currentEmiRatioPercentage())));
+        out.append(String.format("  - Proposed New EMI   : Rs. %s%n", AMT_FORMAT.format(in.proposedMonthlyEmi())));
+        out.append(String.format("  - Total Monthly EMIs : Rs. %s (%s%% of income)%n",
+                AMT_FORMAT.format(in.totalMonthlyEmis()),
+                PCT_FORMAT.format(in.totalEmiRatioPercentage())));
+
+        double remaining = in.remainingMonthlyIncome();
+        if (remaining >= 0) {
+            out.append(String.format("  - Remaining Income   : Rs. %s / month%n", AMT_FORMAT.format(remaining)));
+        } else {
+            out.append(String.format("  - Monthly Shortfall  : Rs. %s / month (over budget)%n",
+                    AMT_FORMAT.format(Math.abs(remaining))));
+        }
+
+        out.append(lightRule).append('\n');
+        out.append(String.format("VERDICT: %-10s %s%n",
+                result.rating().getLabel().toUpperCase(),
+                affordabilityBar(result.rating())));
+        out.append(lightRule).append('\n');
+
+        appendWrapped(out, "  Reason: " + result.reason(), "          ", LINE_WIDTH);
+        out.append('\n');
+        appendWrapped(out, "  Recommendation: " + result.recommendation(), "                  ", LINE_WIDTH);
+        out.append(lightRule).append('\n');
+
+        appendWrapped(out,
+                "DISCLAIMER: This check uses simple FOIR thresholds (<=35% Safe, 35-50% Risky, "
+                        + ">50% Avoid) on user-entered figures. It does not guarantee loan approval or "
+                        + "account for taxes, rent, or other personal expenses.",
+                "            ",
+                LINE_WIDTH);
+        out.append(heavyRule).append('\n');
+
+        return out.toString();
+    }
+
     private String ratingBar(Rating rating) {
         return switch (rating) {
             case EXCELLENT -> "[#####] Strong";
@@ -114,6 +167,14 @@ public class ReportFormatter {
             case FAIR -> "[###--] Watch";
             case POOR -> "[##---] Risk";
             case CRITICAL -> "[#----] Urgent";
+        };
+    }
+
+    private String affordabilityBar(AffordabilityRating rating) {
+        return switch (rating) {
+            case SAFE -> "[#####] Within comfortable means";
+            case RISKY -> "[###--] Tight monthly budget";
+            case AVOID -> "[#----] Overstretched obligation";
         };
     }
 

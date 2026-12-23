@@ -1,16 +1,20 @@
 package com.creditassistant.test;
 
 import com.creditassistant.cli.ReportFormatter;
+import com.creditassistant.model.AffordabilityRating;
 import com.creditassistant.model.CreditProfile;
 import com.creditassistant.model.CreditReport;
 import com.creditassistant.model.FactorAssessment;
 import com.creditassistant.model.FactorName;
+import com.creditassistant.model.LoanAffordabilityInput;
+import com.creditassistant.model.LoanAffordabilityResult;
 import com.creditassistant.model.LoanType;
 import com.creditassistant.model.Rating;
 import com.creditassistant.service.CardUtilisationEvaluator;
 import com.creditassistant.service.CreditAgeEvaluator;
 import com.creditassistant.service.CreditMixEvaluator;
 import com.creditassistant.service.CreditReportService;
+import com.creditassistant.service.LoanAffordabilityService;
 import com.creditassistant.service.PaymentHistoryEvaluator;
 import com.creditassistant.service.RecentApplicationsEvaluator;
 import com.creditassistant.validation.InputValidator;
@@ -46,6 +50,10 @@ public class CreditAssistantTest {
         test("CreditReportService returns no urgent actions for strong profile", this::testStrongProfileNoActions);
         test("CreditReportService throws on invalid profile", this::testServiceRejectsInvalidProfile);
         test("ReportFormatter renders readable report with disclaimer", this::testReportFormatterOutput);
+        test("InputValidator validates loan affordability inputs", this::testAffordabilityValidation);
+        test("LoanAffordabilityService classifies Safe, Risky, and Avoid boundaries", this::testAffordabilityRatings);
+        test("LoanAffordabilityService rejects invalid input", this::testAffordabilityRejectsInvalid);
+        test("ReportFormatter renders affordability verdict with disclaimer", this::testAffordabilityFormatterOutput);
 
         System.out.println("\n----------------------------------------");
         System.out.println("Test summary: " + passed + " passed, " + failed + " failed.");
@@ -214,6 +222,73 @@ public class CreditAssistantTest {
         assertTrue(output.contains("Recent Applications"), "Recent Applications missing");
         assertTrue(output.contains("TOP 3 PRIORITY ACTIONS"), "Top 3 actions section missing");
         assertTrue(output.contains("does not fetch bureau reports"), "Disclaimer missing");
+    }
+
+    private void testAffordabilityValidation() {
+        LoanAffordabilityInput valid = new LoanAffordabilityInput(80_000, 10_000, 12_000);
+        assertTrue(InputValidator.validateAffordabilityInput(valid).isEmpty(), "Valid input should pass");
+        assertNotNull(InputValidator.validateMonthlyIncome(0), "Zero income should fail");
+        assertNotNull(InputValidator.validateMonthlyIncome(-5_000), "Negative income should fail");
+        assertNotNull(InputValidator.validateMonthlyIncome(Double.POSITIVE_INFINITY), "Infinite income should fail");
+        assertNotNull(InputValidator.validateCurrentEmis(-1), "Negative current EMIs should fail");
+        assertNull(InputValidator.validateCurrentEmis(0), "Zero current EMIs should pass");
+        assertNotNull(InputValidator.validateProposedEmi(0), "Zero proposed EMI should fail");
+        assertNotNull(InputValidator.validateProposedEmi(-100), "Negative proposed EMI should fail");
+        assertTrue(!InputValidator.validateAffordabilityInput(null).isEmpty(), "Null affordability input should fail");
+    }
+
+    private void testAffordabilityRatings() {
+        LoanAffordabilityService service = new LoanAffordabilityService();
+
+        LoanAffordabilityResult exactSafe = service.evaluate(new LoanAffordabilityInput(100_000, 15_000, 20_000));
+        assertEquals(AffordabilityRating.SAFE, exactSafe.rating(), "Exact 35% should be SAFE");
+        assertEquals(20_000.0, exactSafe.maxSafeAdditionalEmi(), "Safe additional headroom should be 20,000");
+
+        LoanAffordabilityResult riskyLow = service.evaluate(new LoanAffordabilityInput(100_000, 15_000, 20_100));
+        assertEquals(AffordabilityRating.RISKY, riskyLow.rating(), "35.1% should be RISKY");
+
+        LoanAffordabilityResult exactRisky = service.evaluate(new LoanAffordabilityInput(100_000, 20_000, 30_000));
+        assertEquals(AffordabilityRating.RISKY, exactRisky.rating(), "Exact 50% should be RISKY");
+
+        LoanAffordabilityResult avoid = service.evaluate(new LoanAffordabilityInput(100_000, 25_000, 26_000));
+        assertEquals(AffordabilityRating.AVOID, avoid.rating(), "51% should be AVOID");
+        assertTrue(avoid.recommendation().contains("10,000"), "Should mention safe new EMI headroom of 10,000");
+
+        LoanAffordabilityResult deficit = service.evaluate(new LoanAffordabilityInput(50_000, 30_000, 25_000));
+        assertEquals(AffordabilityRating.AVOID, deficit.rating(), "110% should be AVOID");
+        assertTrue(deficit.reason().contains("5,000"), "Should show monthly shortfall of 5,000");
+
+        LoanAffordabilityResult alreadyOver = service.evaluate(new LoanAffordabilityInput(50_000, 52_000, 8_000));
+        assertEquals(AffordabilityRating.AVOID, alreadyOver.rating(), "Existing EMIs >= income should be AVOID");
+        assertEquals(0.0, alreadyOver.maxSafeAdditionalEmi(), "Headroom should be 0 when already overextended");
+    }
+
+    private void testAffordabilityRejectsInvalid() {
+        LoanAffordabilityService service = new LoanAffordabilityService();
+        boolean threw = false;
+        try {
+            service.evaluate(new LoanAffordabilityInput(0, 5_000, 10_000));
+        } catch (IllegalArgumentException ex) {
+            threw = true;
+        }
+        assertTrue(threw, "Invalid affordability input should throw IllegalArgumentException");
+    }
+
+    private void testAffordabilityFormatterOutput() {
+        LoanAffordabilityService service = new LoanAffordabilityService();
+        LoanAffordabilityResult result = service.evaluate(new LoanAffordabilityInput(80_000, 20_000, 15_000));
+        String output = new ReportFormatter().formatAffordability(result);
+
+        assertTrue(output.contains("LOAN AFFORDABILITY CHECK"), "Header missing");
+        assertTrue(output.contains("VERDICT: RISKY"), "Verdict missing");
+        assertTrue(output.contains("43.8%"), "Total FOIR percentage missing");
+        assertTrue(output.contains("Remaining Income"), "Remaining income missing");
+        assertTrue(output.contains("DISCLAIMER:"), "Disclaimer missing");
+
+        LoanAffordabilityResult deficitResult = service.evaluate(new LoanAffordabilityInput(50_000, 35_000, 20_000));
+        String deficitOutput = new ReportFormatter().formatAffordability(deficitResult);
+        assertTrue(deficitOutput.contains("VERDICT: AVOID"), "Avoid verdict missing");
+        assertTrue(deficitOutput.contains("Monthly Shortfall"), "Shortfall line missing");
     }
 
     private CreditProfile profile(double limit, double used, int missed, double age, LoanType loanType, int apps) {
