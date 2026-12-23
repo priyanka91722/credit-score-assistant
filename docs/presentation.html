@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Score Improvement Assistant — Interactive Presentation</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --card-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #eff6ff;
+      --secondary-fg: #1e3a8a;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0ea5e9;
+      --chart-3: #8b5cf6;
+      --chart-4: #10b981;
+      --chart-5: #f59e0b;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-alt: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --secondary: #1e293b;
+      --secondary-fg: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #38bdf8;
+      --chart-3: #a78bfa;
+      --chart-4: #34d399;
+      --chart-5: #fbbf24;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header & controls */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 600; font-size: 14px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:hover { background: var(--secondary); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary); opacity: 0.9; }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border-color: var(--border);
+    }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+
+    /* Slide strip */
+    .strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .pill:hover { color: var(--fg); border-color: var(--border-strong); }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Slides */
+    .slide {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 40px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.2s ease-out;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-size: clamp(28px, 4.5vw, 44px);
+      line-height: 1.15;
+      margin: 12px 0;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: clamp(22px, 3vw, 28px);
+      line-height: 1.25;
+      margin: 0 0 18px;
+      letter-spacing: -0.01em;
+    }
+    p { margin: 0; }
+    .lead { font-size: clamp(15px, 2vw, 19px); color: var(--muted); max-width: 720px; }
+    .muted { color: var(--muted); }
+    .text-sm { font-size: 14px; }
+    .text-xs { font-size: 12px; }
+    .fw-600 { font-weight: 600; }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 14px; }
+    .mt-4 { margin-top: 20px; }
+    .mt-5 { margin-top: 28px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .grid-sim { grid-template-columns: 5fr 7fr; }
+
+    .box {
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .box-warn {
+      border: 1px solid var(--warning);
+      background: var(--card-alt);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-num { font-size: 26px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .stat-num.green { color: var(--success); }
+
+    .slide-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    ul.clean { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+    ul.clean li { display: flex; gap: 8px; font-size: 13px; color: var(--muted); }
+    ul.clean li strong { color: var(--fg); }
+
+    /* SVG container */
+    .svg-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .svg-wrap svg { width: 100%; min-width: 660px; height: auto; display: block; }
+
+    /* Weight bars */
+    .bar-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 12px; }
+    .bar-row-head { display: flex; justify-content: space-between; gap: 8px; }
+    .track { width: 100%; height: 10px; border-radius: 999px; background: var(--secondary); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .chip { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--secondary); color: var(--fg); }
+    .chip.fair { background: transparent; border: 1px solid var(--warning); }
+    .chip.poor { background: transparent; border: 1px solid var(--error); }
+    .chip.crit { background: var(--error); color: #ffffff; }
+
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    .tie-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tie-row:last-child { border-bottom: none; }
+    .tie-win { color: var(--success); font-weight: 600; }
+
+    /* Simulator */
+    .sim-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+    .tabs {
+      display: inline-flex;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .field label { color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+    .field input[type="number"], .field select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12px;
+    }
+    .field input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .factor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .rating-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .r-EXCELLENT { color: var(--success); border-color: var(--success); }
+    .r-GOOD { color: var(--success); border-color: var(--border-strong); }
+    .r-FAIR { color: var(--warning); border-color: var(--warning); }
+    .r-POOR { color: var(--error); border-color: var(--error); }
+    .r-CRITICAL { background: var(--error); color: #fff; border-color: var(--error); }
+
+    .action-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .error-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--error);
+      color: var(--error);
+      font-size: 12px;
+    }
+
+    .meter-wrap { position: relative; width: 100%; height: 16px; border-radius: 999px; background: var(--secondary); overflow: hidden; margin: 6px 0; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.2s, background 0.2s; }
+    .meter-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--fg); opacity: 0.45; }
+
+    .notes-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 780px) {
+      .slide { padding: 24px 18px; }
+      .grid-2, .grid-3, .grid-4, .grid-5, .grid-sim { grid-template-columns: 1fr; }
+      .grid-4.stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .slide {
+        display: block !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 16px;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .slide:last-of-type { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Topbar -->
+    <header class="topbar no-print">
+      <div class="brand">
+        <div class="logo">CS</div>
+        <div>
+          <div class="brand-title">Credit Score Improvement Assistant</div>
+          <div class="brand-sub">Interactive Presentation Deck &amp; Live Simulator</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="themeBtn" type="button" class="btn">Dark Mode</button>
+        <button id="notesToggle" type="button" class="btn">Notes</button>
+        <button id="printBtn" type="button" class="btn">Print / Save PDF</button>
+        <button id="prevBtn" type="button" class="btn btn-secondary">Prev</button>
+        <span id="counter" class="counter mono">1 / 7</span>
+        <button id="nextBtn" type="button" class="btn btn-primary">Next</button>
+      </div>
+    </header>
+
+    <!-- Slide index pills -->
+    <nav id="slideStrip" class="strip no-print" aria-label="Slides"></nav>
+
+    <!-- Slide Deck -->
+    <main>
+      <!-- SLIDE 1 -->
+      <section class="slide active" data-title="Title"
+               data-notes="Start with a clear 20-second pitch: credit scores affect loan approval and interest rates, yet most users don't know which habit hurts them most or what to fix first. I built a clean, working, rule-based Java application that evaluates 5 core credit factors, ranks issues, gives the top 3 actionable steps, and checks loan affordability.">
+        <div>
+          <span class="badge">Working Java Prototype · Rule-Based Engine</span>
+          <h1>Credit Score Improvement Assistant</h1>
+          <p class="lead">
+            Helping users understand which credit habits may be hurting their profile, what to fix first, and whether a new loan fits safely within their monthly income.
+          </p>
+        </div>
+
+        <div class="grid grid-4 stats-grid mt-5">
+          <div class="box">
+            <div class="stat-num">5</div>
+            <div class="text-xs muted mt-1">Credit factors rated with reasons</div>
+          </div>
+          <div class="box">
+            <div class="stat-num">Top 3</div>
+            <div class="text-xs muted mt-1">Ranked actions to fix first</div>
+          </div>
+          <div class="box">
+            <div class="stat-num green">FOIR</div>
+            <div class="text-xs muted mt-1">Safe / Risky / Avoid loan check</div>
+          </div>
+          <div class="box">
+            <div class="stat-num">17 / 17</div>
+            <div class="text-xs muted mt-1">Zero-dependency unit tests</div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Created by <strong style="color:var(--fg)">Priyanka Chavan</strong></span>
+          <span>JDK 17/21 · Zero External Dependencies · <a href="https://github.com/priyanka91722/credit-score-assistant" target="_blank" rel="noopener">github.com/priyanka91722/credit-score-assistant</a></span>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide" data-title="Problem & Users"
+               data-notes="Focus on the user problem: credit reports give a number, not a priority list. Explain the 3 target user groups and why a thin credit file is treated differently from missed payments. State limitations upfront.">
+        <div class="eyebrow">01 · Context</div>
+        <h2>The Problem &amp; Who It Helps</h2>
+
+        <div class="grid grid-2">
+          <div class="box">
+            <div class="text-sm fw-600" style="color:var(--error)">Why Users Get Stuck</div>
+            <ul class="clean">
+              <li><span>•</span><span>Credit scores affect loan approval and interest rates, yet feel like a black box.</span></li>
+              <li><span>•</span><span>Users rarely know which habit hurts most (late payments vs. card usage vs. inquiries).</span></li>
+              <li><span>•</span><span>New borrowers take unaffordable EMIs without checking their monthly obligation ratio.</span></li>
+            </ul>
+          </div>
+          <div class="box">
+            <div class="text-sm fw-600" style="color:var(--success)">Our Solution</div>
+            <ul class="clean">
+              <li><span>•</span><span>Validates 5 simple credit inputs and rates each factor with a plain-English reason.</span></li>
+              <li><span>•</span><span>Ranks problem areas by <strong>impact × severity</strong> and surfaces only the <strong>top 3 actions</strong>.</span></li>
+              <li><span>•</span><span>Includes <strong>"Can I Afford This Loan?"</strong> (FOIR check: Safe, Risky, or Avoid).</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="eyebrow" style="color:var(--muted)">Target Users</div>
+          <div class="grid grid-3 mt-2">
+            <div class="box">
+              <div class="text-sm fw-600">First-Time Borrowers</div>
+              <p class="text-xs muted mt-1">Thin credit files with 0 cards or loans. Guided to build history gradually instead of applying everywhere.</p>
+            </div>
+            <div class="box">
+              <div class="text-sm fw-600">Salaried Individuals</div>
+              <p class="text-xs muted mt-1">Managing monthly EMIs and card bills. Gets concrete Rs. paydown targets and EMI affordability checks.</p>
+            </div>
+            <div class="box">
+              <div class="text-sm fw-600">Credit Rebuilders</div>
+              <p class="text-xs muted mt-1">Recovering from missed payments or high utilisation. Clear focus on what moves the needle first.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="box-warn mt-4">
+          <strong style="color:var(--fg)">Honest Scope:</strong> Uses user-entered data and transparent rule-based logic. It does <strong>not</strong> fetch bureau reports, calculate an official CIBIL score, or guarantee approval or improvement.
+        </div>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide" data-title="Architecture Flow"
+               data-notes="Walk left-to-right across both flows. Emphasize clean separation of concerns: InputValidator owns rules, FactorEvaluators follow the Strategy pattern, and CreditReportService handles ranking — making it easy to swap CLI for a REST API later.">
+        <div class="eyebrow">02 · Design</div>
+        <h2>End-to-End Flow &amp; Package Architecture</h2>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 880 265" role="img" aria-label="Application architecture flow diagram">
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="var(--muted)" />
+              </marker>
+            </defs>
+
+            <text x="16" y="22" font-size="12" font-weight="600" fill="var(--primary)">FLOW A · Credit Profile Assessment</text>
+
+            <rect x="16" y="36" width="126" height="68" rx="10" fill="var(--card)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="79" y="64" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Main.java</text>
+            <text x="79" y="83" text-anchor="middle" font-size="12" fill="var(--muted)">5 User Inputs</text>
+
+            <rect x="176" y="36" width="136" height="68" rx="10" fill="var(--card)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="244" y="64" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">InputValidator</text>
+            <text x="244" y="83" text-anchor="middle" font-size="12" fill="var(--muted)">Retry &amp; Guard</text>
+
+            <rect x="346" y="36" width="166" height="68" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+            <text x="429" y="64" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">5 FactorEvaluators</text>
+            <text x="429" y="83" text-anchor="middle" font-size="12" fill="var(--muted)">Strategy Pattern</text>
+
+            <rect x="546" y="36" width="150" height="68" rx="10" fill="var(--card)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="621" y="64" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">ReportService</text>
+            <text x="621" y="83" text-anchor="middle" font-size="12" fill="var(--muted)">Rank Top 3</text>
+
+            <rect x="730" y="36" width="134" height="68" rx="10" fill="var(--secondary)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="797" y="64" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">ReportFormatter</text>
+            <text x="797" y="83" text-anchor="middle" font-size="12" fill="var(--muted)">CLI Report</text>
+
+            <line x1="142" y1="70" x2="173" y2="70" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="312" y1="70" x2="343" y2="70" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="512" y1="70" x2="543" y2="70" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="696" y1="70" x2="727" y2="70" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <line x1="16" y1="132" x2="864" y2="132" stroke="var(--border-strong)" stroke-dasharray="5 5" />
+
+            <text x="16" y="160" font-size="12" font-weight="600" fill="var(--success)">FLOW B · "Can I Afford This Loan?" (Bonus Module)</text>
+
+            <rect x="16" y="176" width="166" height="68" rx="10" fill="var(--card)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="99" y="204" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Income &amp; EMIs</text>
+            <text x="99" y="223" text-anchor="middle" font-size="12" fill="var(--muted)">Current + Proposed</text>
+
+            <rect x="216" y="176" width="150" height="68" rx="10" fill="var(--card)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="291" y="204" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">InputValidator</text>
+            <text x="291" y="223" text-anchor="middle" font-size="12" fill="var(--muted)">Bounds &amp; Finite Check</text>
+
+            <rect x="400" y="176" width="210" height="68" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+            <text x="505" y="204" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">LoanAffordabilityService</text>
+            <text x="505" y="223" text-anchor="middle" font-size="12" fill="var(--muted)">FOIR % Calculation</text>
+
+            <rect x="644" y="176" width="220" height="68" rx="10" fill="var(--secondary)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="754" y="204" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">Safe / Risky / Avoid</text>
+            <text x="754" y="223" text-anchor="middle" font-size="12" fill="var(--muted)">Headroom or Shortfall</text>
+
+            <line x1="182" y1="210" x2="213" y2="210" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="366" y1="210" x2="397" y2="210" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="610" y1="210" x2="641" y2="210" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)" />
+          </svg>
+        </div>
+
+        <div class="grid grid-5 mt-3">
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">model/</div>
+            <div class="text-xs muted mt-1">Immutable Java records &amp; enums (9 classes)</div>
+          </div>
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">validation/</div>
+            <div class="text-xs muted mt-1">Reusable field &amp; profile rules</div>
+          </div>
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">service/</div>
+            <div class="text-xs muted mt-1">5 evaluators, ranking &amp; FOIR service</div>
+          </div>
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">cli/</div>
+            <div class="text-xs muted mt-1">Retry input reader &amp; ASCII formatter</div>
+          </div>
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">test/</div>
+            <div class="text-xs muted mt-1">Zero-dep runner with 17 unit tests</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4 -->
+      <section class="slide" data-title="Scoring & Ranking"
+               data-notes="Explain why the model is smart: on the demo profile tie (30 vs 30), breaking ties by severity first surfaces the actionable POOR issue (4 recent applications) ahead of passive Credit Age (1.5 years).">
+        <div class="eyebrow">03 · Rule Engine</div>
+        <h2>Rating Weights &amp; Prioritisation Formula</h2>
+
+        <div class="grid grid-2">
+          <div class="box">
+            <div class="text-sm fw-600" style="margin-bottom:14px">Relative Impact Weights (Ranking Only)</div>
+            <div class="bar-row">
+              <div class="bar-row-head"><span>Payment History <span class="muted">(missed/late, 12 mo)</span></span><span class="mono fw-600">35</span></div>
+              <div class="track"><div class="fill" style="width:100%; background:var(--chart-1)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row-head"><span>Card Utilisation <span class="muted">(balance / limit)</span></span><span class="mono fw-600">30</span></div>
+              <div class="track"><div class="fill" style="width:85.7%; background:var(--chart-2)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row-head"><span>Credit Age <span class="muted">(oldest account)</span></span><span class="mono fw-600">15</span></div>
+              <div class="track"><div class="fill" style="width:42.8%; background:var(--chart-3)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row-head"><span>Credit Mix <span class="muted">(card + secured/unsecured)</span></span><span class="mono fw-600">10</span></div>
+              <div class="track"><div class="fill" style="width:28.6%; background:var(--chart-4)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-row-head"><span>Recent Applications <span class="muted">(last 6 mo)</span></span><span class="mono fw-600">10</span></div>
+              <div class="track"><div class="fill" style="width:28.6%; background:var(--chart-5)"></div></div>
+            </div>
+
+            <div class="chip-row">
+              <span class="chip">EXCELLENT = 0</span>
+              <span class="chip">GOOD = 1</span>
+              <span class="chip fair">FAIR = 2</span>
+              <span class="chip poor">POOR = 3</span>
+              <span class="chip crit">CRITICAL = 4</span>
+            </div>
+          </div>
+
+          <div class="grid" style="align-content:start">
+            <div class="box">
+              <div class="text-sm fw-600">How Top 3 Actions Are Selected</div>
+              <div class="formula">priorityScore = severity × priorityWeight</div>
+              <p class="text-xs muted">
+                Only factors rated <strong>FAIR (2), POOR (3), or CRITICAL (4)</strong> qualify as problems. Ties break by:
+                <strong>1) higher severity → 2) higher weight → 3) factor order</strong>.
+              </p>
+            </div>
+
+            <div class="box">
+              <div class="text-sm fw-600" style="margin-bottom:8px">Worked Tie-Break Example (Demo Profile)</div>
+              <div class="tie-row mono"><span>1. Payment History (POOR)</span><span>3 × 35 = <strong>105</strong></span></div>
+              <div class="tie-row mono"><span>2. Card Utilisation (POOR)</span><span>3 × 30 = <strong>90</strong></span></div>
+              <div class="tie-row mono tie-win"><span>3. Recent Apps (POOR) ✓ wins tie</span><span>3 × 10 = <strong>30</strong></span></div>
+              <div class="tie-row mono muted"><span>— Credit Age (FAIR)</span><span>2 × 15 = 30</span></div>
+              <p class="text-xs muted mt-2">
+                Breaking ties by severity puts actionable habits (<strong>stop new applications</strong>) ahead of passive ones (waiting for account age).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Live Simulator -->
+      <section class="slide" data-title="Live Simulator"
+               data-notes="Demo live during your interview! Click Demo Profile, First-Time, and Strong Profile, then switch to Can I Afford This Loan? and slide Proposed EMI to watch Safe → Risky → Avoid update in real time.">
+        <div class="sim-head">
+          <div>
+            <div class="eyebrow">04 · Interactive Demo</div>
+            <h2 style="margin-bottom:0">Live Rule-Engine Simulator</h2>
+          </div>
+          <div class="tabs">
+            <button id="tabCredit" type="button" class="tab-btn active">Credit Assessment</button>
+            <button id="tabLoan" type="button" class="tab-btn">Can I Afford This Loan?</button>
+          </div>
+        </div>
+
+        <!-- Tab A -->
+        <div id="panelCredit" class="grid grid-sim">
+          <div class="box">
+            <div class="preset-row">
+              <button type="button" data-preset="demo" class="btn btn-secondary">Demo Profile</button>
+              <button type="button" data-preset="thin" class="btn btn-secondary">First-Time</button>
+              <button type="button" data-preset="strong" class="btn btn-secondary">Strong Profile</button>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="simLimit">Card Limit (Rs.)</label>
+                <input id="simLimit" type="number" min="0" max="100000000" step="5000" value="100000" class="mono" />
+              </div>
+              <div class="field">
+                <label for="simUsed">Card Used (Rs.)</label>
+                <input id="simUsed" type="number" min="0" max="100000000" step="1000" value="72000" class="mono" />
+              </div>
+              <div class="field">
+                <label for="simMissed">Missed Payments (12 mo)</label>
+                <input id="simMissed" type="number" min="0" max="120" value="2" class="mono" />
+              </div>
+              <div class="field">
+                <label for="simAge">Oldest Account (yrs)</label>
+                <input id="simAge" type="number" min="0" max="80" step="0.5" value="1.5" class="mono" />
+              </div>
+              <div class="field">
+                <label for="simLoan">Running Loan Type</label>
+                <select id="simLoan">
+                  <option value="NONE">No running loan</option>
+                  <option value="SECURED">Secured (Home/Auto)</option>
+                  <option value="UNSECURED" selected>Unsecured (Personal)</option>
+                  <option value="BOTH">Both Secured &amp; Unsecured</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="simApps">Recent Apps (6 mo)</label>
+                <input id="simApps" type="number" min="0" max="50" value="4" class="mono" />
+              </div>
+            </div>
+            <div id="simError" class="error-box hidden"></div>
+          </div>
+
+          <div class="box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--border)">
+              <span class="text-xs muted">OVERALL HABIT CHECK</span>
+              <span id="simStanding" class="badge">Needs Immediate Attention</span>
+            </div>
+            <div id="simFactors"></div>
+            <div class="mt-3" style="padding-top:10px; border-top:1px solid var(--border)">
+              <div class="eyebrow" style="margin-bottom:8px">Top Priority Actions</div>
+              <div id="simActions"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab B -->
+        <div id="panelLoan" class="grid grid-sim hidden">
+          <div class="box" style="display:flex; flex-direction:column; gap:14px">
+            <div class="field">
+              <label for="loanIncome"><span>Monthly Net Income</span><span id="lblIncome" class="mono fw-600" style="color:var(--fg)">Rs. 80,000</span></label>
+              <input id="loanIncome" type="range" min="15000" max="300000" step="5000" value="80000" />
+            </div>
+            <div class="field">
+              <label for="loanCurrent"><span>Current Monthly EMIs</span><span id="lblCurrent" class="mono fw-600" style="color:var(--fg)">Rs. 20,000</span></label>
+              <input id="loanCurrent" type="range" min="0" max="150000" step="2500" value="20000" />
+            </div>
+            <div class="field">
+              <label for="loanProposed"><span>Proposed New EMI</span><span id="lblProposed" class="mono fw-600" style="color:var(--fg)">Rs. 15,000</span></label>
+              <input id="loanProposed" type="range" min="1000" max="100000" step="1000" value="15000" />
+            </div>
+            <div class="preset-row" style="border-bottom:none; border-top:1px solid var(--border); padding-top:12px; padding-bottom:0; margin-bottom:0">
+              <button type="button" data-loan="80000,10000,15000" class="btn btn-secondary">Safe Case</button>
+              <button type="button" data-loan="80000,20000,15000" class="btn btn-secondary">Risky Case</button>
+              <button type="button" data-loan="50000,35000,20000" class="btn btn-secondary">Avoid Case</button>
+            </div>
+          </div>
+
+          <div class="box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+              <div>
+                <div class="text-xs muted">FOIR VERDICT</div>
+                <div id="loanVerdict" style="font-size:26px; font-weight:700">RISKY</div>
+              </div>
+              <div style="text-align:right">
+                <div class="text-xs muted">Total EMIs / Income</div>
+                <div id="loanRatio" class="mono" style="font-size:26px; font-weight:700">43.8%</div>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <div class="meter-wrap">
+                <div id="loanBar" class="meter-fill" style="width:43.8%"></div>
+                <div class="meter-mark" style="left:35%"></div>
+                <div class="meter-mark" style="left:50%"></div>
+              </div>
+              <div class="mono text-xs muted" style="display:flex; justify-content:space-between">
+                <span>0%</span><span>35% Safe</span><span>50% Risky</span><span>100%+</span>
+              </div>
+            </div>
+
+            <div class="grid grid-2 mt-3">
+              <div class="box" style="background:var(--card); padding:10px 12px">
+                <div class="text-xs muted">Total Monthly EMIs</div>
+                <div id="loanTotal" class="mono fw-600 text-sm mt-1">Rs. 35,000</div>
+              </div>
+              <div class="box" style="background:var(--card); padding:10px 12px">
+                <div id="loanRemainLabel" class="text-xs muted">Remaining Income</div>
+                <div id="loanRemain" class="mono fw-600 text-sm mt-1">Rs. 45,000 / mo</div>
+              </div>
+            </div>
+
+            <div class="text-xs mt-3" style="display:flex; flex-direction:column; gap:6px">
+              <div><strong>Reason:</strong> <span id="loanReason" class="muted"></span></div>
+              <div><strong>Recommendation:</strong> <span id="loanRec" class="muted"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6 -->
+      <section class="slide" data-title="Quality & Testing"
+               data-notes="Highlight edge cases and real bugs caught during testing: comparator .reversed() chaining, text-wrapping indentation, and giving first-time borrowers an encouraging Thin Credit File label.">
+        <div class="eyebrow">05 · Engineering</div>
+        <h2>Edge Cases Handled &amp; Verification</h2>
+
+        <div class="grid grid-2">
+          <div class="box">
+            <div class="text-sm fw-600">Real-World Edge Cases Covered</div>
+            <ul class="clean">
+              <li><span style="color:var(--success); font-weight:700">✓</span><span><strong>Thin credit file (0 card, 0 loan, 0 yrs):</strong> Rated <code>FAIR</code> on Payment History (not falsely <code>EXCELLENT</code>) and labeled <em>"Thin Credit File (Ready to Build)"</em>.</span></li>
+              <li><span style="color:var(--success); font-weight:700">✓</span><span><strong>Over-limit card (&gt;100%):</strong> Accepted as valid input, flagged <code>CRITICAL</code> with exact excess Rs. amount to clear.</span></li>
+              <li><span style="color:var(--success); font-weight:700">✓</span><span><strong>Invalid combinations:</strong> Rejects non-zero balance when limit is 0, negative values, <code>NaN</code>/<code>Infinity</code>, and non-numeric input with retry loops.</span></li>
+              <li><span style="color:var(--success); font-weight:700">✓</span><span><strong>Overextended EMIs:</strong> Handles total EMI &gt; 100% (shows exact monthly shortfall) and existing EMIs already ≥ income (0 headroom).</span></li>
+            </ul>
+          </div>
+
+          <div class="grid" style="align-content:start">
+            <div class="box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
+                <span class="text-sm fw-600">Zero-Dependency Verification</span>
+                <span class="badge" style="color:var(--success)">17 / 17 PASS</span>
+              </div>
+              <ul class="clean">
+                <li><span>•</span><span>Compiled cleanly with <code>javac -Xlint:all</code> (0 warnings)</span></li>
+                <li><span>•</span><span>Covers validation, parsers, all 5 evaluators, Top-3 cap, tie-breaks, FOIR boundaries (35%, 35.1%, 50%, 51%, 110%), and report formatting</span></li>
+                <li><span>•</span><span>End-to-end CLI smoke tested across demo, retry, thin-file, and affordability flows</span></li>
+              </ul>
+            </div>
+
+            <div class="box">
+              <div class="text-sm fw-600">Clean Incremental Git History</div>
+              <div class="mono text-xs muted mt-2" style="display:flex; flex-direction:column; gap:3px">
+                <div>1. Core models &amp; .gitignore</div>
+                <div>2. InputValidator rules</div>
+                <div>3. 5 Strategy factor evaluators</div>
+                <div>4. CreditReportService ranking</div>
+                <div>5. CLI interface &amp; ReportFormatter</div>
+                <div>6. Unit tests &amp; README</div>
+                <div>7. FOIR Loan Affordability + Flow Diagram</div>
+                <div>8. Interactive Presentation Deck</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7 -->
+      <section class="slide" data-title="Roadmap & Wrap-Up"
+               data-notes="Close confidently: acknowledge what a prototype intentionally leaves out, then show how cleanly this architecture grows into a full product. Invite questions about design trade-offs or extending the Strategy evaluators.">
+        <div class="eyebrow">06 · Looking Ahead</div>
+        <h2>Limitations &amp; Future Roadmap</h2>
+
+        <div class="grid grid-4">
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">Phase 1</div>
+            <div class="text-sm fw-600 mt-1">REST API &amp; Web UI</div>
+            <p class="text-xs muted mt-1">Wrap existing <code>service/</code> classes in Spring Boot or JDK <code>HttpServer</code> without rewriting core logic.</p>
+          </div>
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">Phase 2</div>
+            <div class="text-sm fw-600 mt-1">Bureau Report Parsing</div>
+            <p class="text-xs muted mt-1">Auto-import user-consented credit report PDFs/APIs (e.g., CIBIL/Experian) to remove manual entry errors.</p>
+          </div>
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">Phase 3</div>
+            <div class="text-sm fw-600 mt-1">Progress Tracking</div>
+            <p class="text-xs muted mt-1">Persist monthly snapshots to visualise utilisation drops, payment streaks, and inquiry cooldowns.</p>
+          </div>
+          <div class="box">
+            <div class="mono text-xs fw-600" style="color:var(--primary)">Phase 4</div>
+            <div class="text-sm fw-600 mt-1">Smarter Budgeting</div>
+            <p class="text-xs muted mt-1">Factor in rent, taxes, and emergency savings alongside FOIR, plus avalanche/snowball payoff plans.</p>
+          </div>
+        </div>
+
+        <div class="box mt-4" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px">
+          <div style="max-width:680px">
+            <div class="text-sm fw-600">Key Takeaway</div>
+            <p class="text-xs muted mt-1">
+              Simple, honest, modular design beats over-engineering: users immediately understand <strong>what is hurting their credit habits</strong>, <strong>what to fix first</strong>, and <strong>whether they can safely afford their next EMI</strong>.
+            </p>
+          </div>
+          <a href="https://github.com/priyanka91722/credit-score-assistant" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none; padding:10px 16px">View GitHub Repo</a>
+        </div>
+
+        <div class="slide-footer">
+          <span>Thank you — Happy to walk through any class or run the live CLI demo!</span>
+          <span class="mono">Use ← / → keys to navigate</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Presenter notes -->
+    <aside id="notesPanel" class="notes-panel no-print hidden">
+      <div class="eyebrow" style="margin-bottom:4px">Presenter Notes</div>
+      <p id="notesText"></p>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('themeBtn');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let isDark = prefersDark;
+      function applyTheme() {
+        root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+      themeBtn.addEventListener('click', () => { isDark = !isDark; applyTheme(); });
+      applyTheme();
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const strip = document.getElementById('slideStrip');
+      const counter = document.getElementById('counter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const notesToggle = document.getElementById('notesToggle');
+      const notesPanel = document.getElementById('notesPanel');
+      const notesText = document.getElementById('notesText');
+      const printBtn = document.getElementById('printBtn');
+
+      let current = 0;
+      const pills = slides.map((slide, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill';
+        btn.textContent = (idx + 1) + '. ' + slide.dataset.title;
+        btn.addEventListener('click', () => goTo(idx));
+        strip.appendChild(btn);
+        return btn;
+      });
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        pills.forEach((p, i) => p.classList.toggle('active', i === current));
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        notesText.textContent = slides[current].dataset.notes || '';
+        pills[current].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+      notesToggle.addEventListener('click', () => notesPanel.classList.toggle('hidden'));
+      printBtn.addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+        if (e.key === 'ArrowRight') goTo(current + 1);
+        if (e.key === 'ArrowLeft') goTo(current - 1);
+      });
+      goTo(0);
+
+      // Simulator tabs
+      const tabCredit = document.getElementById('tabCredit');
+      const tabLoan = document.getElementById('tabLoan');
+      const panelCredit = document.getElementById('panelCredit');
+      const panelLoan = document.getElementById('panelLoan');
+      function setTab(which) {
+        const isCredit = which === 'credit';
+        panelCredit.classList.toggle('hidden', !isCredit);
+        panelLoan.classList.toggle('hidden', isCredit);
+        tabCredit.classList.toggle('active', isCredit);
+        tabLoan.classList.toggle('active', !isCredit);
+      }
+      tabCredit.addEventListener('click', () => setTab('credit'));
+      tabLoan.addEventListener('click', () => setTab('loan'));
+
+      const fmtAmt = (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(n);
+      const fmtPct = (n) => n.toFixed(1);
+
+      // Credit assessment simulator
+      const simInputs = {
+        limit: document.getElementById('simLimit'),
+        used: document.getElementById('simUsed'),
+        missed: document.getElementById('simMissed'),
+        age: document.getElementById('simAge'),
+        loan: document.getElementById('simLoan'),
+        apps: document.getElementById('simApps')
+      };
+
+      const presets = {
+        demo: { limit: 100000, used: 72000, missed: 2, age: 1.5, loan: 'UNSECURED', apps: 4 },
+        thin: { limit: 0, used: 0, missed: 0, age: 0, loan: 'NONE', apps: 0 },
+        strong: { limit: 200000, used: 15000, missed: 0, age: 7, loan: 'SECURED', apps: 0 }
+      };
+
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = presets[btn.dataset.preset];
+          simInputs.limit.value = p.limit;
+          simInputs.used.value = p.used;
+          simInputs.missed.value = p.missed;
+          simInputs.age.value = p.age;
+          simInputs.loan.value = p.loan;
+          simInputs.apps.value = p.apps;
+          updateCreditSim();
+        });
+      });
+
+      function updateCreditSim() {
+        const limit = Number(simInputs.limit.value);
+        const used = Number(simInputs.used.value);
+        const missed = parseInt(simInputs.missed.value, 10);
+        const age = Number(simInputs.age.value);
+        const loanType = simInputs.loan.value;
+        const apps = parseInt(simInputs.apps.value, 10);
+        const errBox = document.getElementById('simError');
+
+        const errors = [];
+        if (!Number.isFinite(limit) || limit < 0 || limit > 100000000) errors.push('Card limit must be between 0 and Rs. 10,00,00,000.');
+        if (!Number.isFinite(used) || used < 0 || used > 100000000) errors.push('Amount used must be between 0 and Rs. 10,00,00,000.');
+        if (limit === 0 && used > 0) errors.push('Amount used must be 0 when credit card limit is 0.');
+        if (!Number.isFinite(missed) || missed < 0 || missed > 120) errors.push('Missed payments must be between 0 and 120.');
+        if (!Number.isFinite(age) || age < 0 || age > 80) errors.push('Account age must be between 0 and 80 years.');
+        if (!Number.isFinite(apps) || apps < 0 || apps > 50) errors.push('Recent applications must be between 0 and 50.');
+
+        if (errors.length) {
+          errBox.textContent = errors[0];
+          errBox.classList.remove('hidden');
+          return;
+        }
+        errBox.classList.add('hidden');
+
+        const hasCard = limit > 0;
+        const hasLoan = loanType !== 'NONE';
+        const hasHistory = hasCard || hasLoan || age > 0;
+        const includesSecured = loanType === 'SECURED' || loanType === 'BOTH';
+        const utilPct = hasCard ? (used / limit) * 100 : 0;
+
+        const assessments = [];
+
+        if (missed === 0 && !hasHistory) {
+          assessments.push({ ord: 0, name: 'Payment History', weight: 35, rating: 'FAIR', sev: 2, data: 'No history yet',
+            action: 'Start with one manageable starter or secured credit card and pay every bill in full on time.' });
+        } else if (missed === 0) {
+          assessments.push({ ord: 0, name: 'Payment History', weight: 35, rating: 'EXCELLENT', sev: 0, data: '0 missed (12 mo)', action: '' });
+        } else if (missed === 1) {
+          assessments.push({ ord: 0, name: 'Payment History', weight: 35, rating: 'FAIR', sev: 2, data: '1 missed (12 mo)',
+            action: 'Enable auto-debit for at least the minimum due and set payment reminders 5 days before due date.' });
+        } else if (missed === 2) {
+          assessments.push({ ord: 0, name: 'Payment History', weight: 35, rating: 'POOR', sev: 3, data: '2 missed (12 mo)',
+            action: 'Clear overdue dues immediately, turn on auto-pay, and build 6+ consecutive on-time months.' });
+        } else {
+          assessments.push({ ord: 0, name: 'Payment History', weight: 35, rating: 'CRITICAL', sev: 4, data: missed + ' missed (12 mo)',
+            action: 'Prioritise clearing overdue balances first and automate all upcoming EMIs/bills.' });
+        }
+
+        if (!hasCard) {
+          assessments.push({ ord: 1, name: 'Card Utilisation', weight: 30, rating: 'FAIR', sev: 2, data: 'No credit card',
+            action: 'Consider a low-fee or secured card for small planned expenses and pay in full each month.' });
+        } else {
+          const paydown = Math.max(0, used - limit * 0.30);
+          const data = fmtPct(utilPct) + '% used';
+          if (utilPct <= 10) {
+            assessments.push({ ord: 1, name: 'Card Utilisation', weight: 30, rating: 'EXCELLENT', sev: 0, data, action: '' });
+          } else if (utilPct <= 30) {
+            assessments.push({ ord: 1, name: 'Card Utilisation', weight: 30, rating: 'GOOD', sev: 1, data, action: '' });
+          } else if (utilPct <= 50) {
+            assessments.push({ ord: 1, name: 'Card Utilisation', weight: 30, rating: 'FAIR', sev: 2, data,
+              action: 'Pay down roughly Rs. ' + fmtAmt(paydown) + ' to bring utilisation under 30%.' });
+          } else if (utilPct <= 100) {
+            assessments.push({ ord: 1, name: 'Card Utilisation', weight: 30, rating: 'POOR', sev: 3, data,
+              action: 'Reduce your card balance by at least Rs. ' + fmtAmt(paydown) + ' to get below 30%.' });
+          } else {
+            assessments.push({ ord: 1, name: 'Card Utilisation', weight: 30, rating: 'CRITICAL', sev: 4, data,
+              action: 'Immediately repay Rs. ' + fmtAmt(used - limit) + ' over-limit, then target Rs. ' + fmtAmt(paydown) + ' total to drop below 30%.' });
+          }
+        }
+
+        const ageData = age === 0 ? '0 yrs' : (Number.isInteger(age) ? age : age.toFixed(1)) + (age === 1 ? ' yr' : ' yrs');
+        if (age < 1) {
+          assessments.push({ ord: 2, name: 'Credit Age', weight: 15, rating: 'POOR', sev: 3, data: ageData,
+            action: age === 0 ? 'Open one starter credit account you can manage responsibly and keep it active long term.' : 'Keep your oldest no-fee credit account open and avoid closing it.' });
+        } else if (age < 3) {
+          assessments.push({ ord: 2, name: 'Credit Age', weight: 15, rating: 'FAIR', sev: 2, data: ageData,
+            action: 'Maintain your oldest credit account in good standing and let your credit age grow.' });
+        } else if (age < 5) {
+          assessments.push({ ord: 2, name: 'Credit Age', weight: 15, rating: 'GOOD', sev: 1, data: ageData, action: '' });
+        } else {
+          assessments.push({ ord: 2, name: 'Credit Age', weight: 15, rating: 'EXCELLENT', sev: 0, data: ageData, action: '' });
+        }
+
+        if (!hasCard && !hasLoan) {
+          assessments.push({ ord: 3, name: 'Credit Mix', weight: 10, rating: 'POOR', sev: 3, data: 'No active credit',
+            action: 'Build gradually with one low-risk starter credit account rather than multiple accounts at once.' });
+        } else if (hasCard && !hasLoan) {
+          assessments.push({ ord: 3, name: 'Credit Mix', weight: 10, rating: 'FAIR', sev: 2, data: 'Card only',
+            action: 'Do not take a loan just for mix; a genuine secured loan later can diversify your profile.' });
+        } else if (!hasCard && includesSecured) {
+          assessments.push({ ord: 3, name: 'Credit Mix', weight: 10, rating: 'FAIR', sev: 2, data: loanType === 'BOTH' ? 'Secured & unsecured' : 'Secured loan',
+            action: 'Adding one low-fee credit card paid in full can broaden your credit mix.' });
+        } else if (!hasCard) {
+          assessments.push({ ord: 3, name: 'Credit Mix', weight: 10, rating: 'POOR', sev: 3, data: 'Unsecured loan only',
+            action: 'Repay existing loans on time first; avoid adding new unsecured debt.' });
+        } else if (includesSecured) {
+          assessments.push({ ord: 3, name: 'Credit Mix', weight: 10, rating: 'EXCELLENT', sev: 0, data: loanType === 'BOTH' ? 'Card + Both' : 'Card + Secured', action: '' });
+        } else {
+          assessments.push({ ord: 3, name: 'Credit Mix', weight: 10, rating: 'GOOD', sev: 1, data: 'Card + Unsecured', action: '' });
+        }
+
+        const appsData = apps + (apps === 1 ? ' app (6 mo)' : ' apps (6 mo)');
+        if (apps === 0) {
+          assessments.push({ ord: 4, name: 'Recent Applications', weight: 10, rating: 'EXCELLENT', sev: 0, data: appsData, action: '' });
+        } else if (apps === 1) {
+          assessments.push({ ord: 4, name: 'Recent Applications', weight: 10, rating: 'GOOD', sev: 1, data: appsData, action: '' });
+        } else if (apps === 2) {
+          assessments.push({ ord: 4, name: 'Recent Applications', weight: 10, rating: 'FAIR', sev: 2, data: appsData,
+            action: 'Pause new card or loan applications for the next 3–6 months.' });
+        } else if (apps <= 4) {
+          assessments.push({ ord: 4, name: 'Recent Applications', weight: 10, rating: 'POOR', sev: 3, data: appsData,
+            action: 'Avoid submitting new credit applications for at least 6 months.' });
+        } else {
+          assessments.push({ ord: 4, name: 'Recent Applications', weight: 10, rating: 'CRITICAL', sev: 4, data: appsData,
+            action: 'Stop all new loan and card applications for 6–12 months.' });
+        }
+
+        const hasCritical = assessments.some(a => a.rating === 'CRITICAL');
+        const poorCount = assessments.filter(a => a.rating === 'POOR').length;
+        const fairCount = assessments.filter(a => a.rating === 'FAIR').length;
+        let standing = 'Strong Credit Habits';
+        if (!hasHistory) standing = 'Thin Credit File (Ready to Build)';
+        else if (hasCritical || poorCount >= 2) standing = 'Needs Immediate Attention';
+        else if (poorCount === 1 || fairCount >= 2) standing = 'Needs Improvement';
+        else if (fairCount === 1) standing = 'Mostly Healthy (minor gaps)';
+        document.getElementById('simStanding').textContent = standing;
+
+        document.getElementById('simFactors').innerHTML = assessments.map(a => `
+          <div class="factor-row">
+            <span class="fw-600">${a.name}</span>
+            <span style="display:flex; align-items:center; gap:8px">
+              <span class="mono muted">${a.data}</span>
+              <span class="rating-tag r-${a.rating}">${a.rating}</span>
+            </span>
+          </div>
+        `).join('');
+
+        const top = assessments
+          .filter(a => a.sev >= 2 && a.action)
+          .sort((a, b) => {
+            const scoreDiff = (b.sev * b.weight) - (a.sev * a.weight);
+            if (scoreDiff !== 0) return scoreDiff;
+            if (b.sev !== a.sev) return b.sev - a.sev;
+            if (b.weight !== a.weight) return b.weight - a.weight;
+            return a.ord - b.ord;
+          })
+          .slice(0, 3);
+
+        document.getElementById('simActions').innerHTML = top.length
+          ? top.map((a, i) => `
+              <div class="action-card">
+                <div class="fw-600">${i + 1}. [${a.rating}] ${a.name} <span class="mono muted" style="font-weight:400">(score ${a.sev * a.weight})</span></div>
+                <div class="muted mt-1">${a.action}</div>
+              </div>
+            `).join('')
+          : '<div class="action-card" style="color:var(--success)">No major problem areas detected. Keep paying on time and stay below 30% utilisation.</div>';
+      }
+
+      Object.values(simInputs).forEach(el => {
+        el.addEventListener('input', updateCreditSim);
+        el.addEventListener('change', updateCreditSim);
+      });
+      updateCreditSim();
+
+      // Loan Affordability Simulator
+      const loanIncome = document.getElementById('loanIncome');
+      const loanCurrent = document.getElementById('loanCurrent');
+      const loanProposed = document.getElementById('loanProposed');
+
+      document.querySelectorAll('[data-loan]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [inc, cur, prop] = btn.dataset.loan.split(',').map(Number);
+          loanIncome.value = inc;
+          loanCurrent.value = cur;
+          loanProposed.value = prop;
+          updateLoanSim();
+        });
+      });
+
+      function updateLoanSim() {
+        const income = Number(loanIncome.value);
+        const cur = Number(loanCurrent.value);
+        const prop = Number(loanProposed.value);
+        const total = cur + prop;
+        const ratio = (total / income) * 100;
+        const remaining = income - total;
+        const maxSafeAdd = Math.max(0, income * 0.35 - cur);
+
+        document.getElementById('lblIncome').textContent = 'Rs. ' + fmtAmt(income);
+        document.getElementById('lblCurrent').textContent = 'Rs. ' + fmtAmt(cur);
+        document.getElementById('lblProposed').textContent = 'Rs. ' + fmtAmt(prop);
+        document.getElementById('loanRatio').textContent = fmtPct(ratio) + '%';
+        document.getElementById('loanTotal').textContent = 'Rs. ' + fmtAmt(total);
+
+        const remainLabel = document.getElementById('loanRemainLabel');
+        const remainEl = document.getElementById('loanRemain');
+        if (remaining >= 0) {
+          remainLabel.textContent = 'Remaining Income';
+          remainEl.textContent = 'Rs. ' + fmtAmt(remaining) + ' / mo';
+          remainEl.style.color = 'var(--fg)';
+        } else {
+          remainLabel.textContent = 'Monthly Shortfall';
+          remainEl.textContent = 'Rs. ' + fmtAmt(Math.abs(remaining)) + ' / mo';
+          remainEl.style.color = 'var(--error)';
+        }
+
+        const verdictEl = document.getElementById('loanVerdict');
+        const barEl = document.getElementById('loanBar');
+        barEl.style.width = Math.min(100, ratio) + '%';
+
+        let reason = '';
+        let rec = '';
+        if (ratio <= 35) {
+          verdictEl.textContent = 'SAFE';
+          verdictEl.style.color = 'var(--success)';
+          barEl.style.background = 'var(--success)';
+          reason = 'Total EMIs take up ' + fmtPct(ratio) + '% of monthly income (within 35%), leaving Rs. ' + fmtAmt(remaining) + ' for expenses and savings.';
+          rec = 'This loan looks manageable. Keep an emergency buffer and automate EMI payments.';
+        } else if (ratio <= 50) {
+          verdictEl.textContent = 'RISKY';
+          verdictEl.style.color = 'var(--warning)';
+          barEl.style.background = 'var(--warning)';
+          reason = 'Total EMIs take up ' + fmtPct(ratio) + '% of monthly income (above 35% but within 50%), leaving Rs. ' + fmtAmt(remaining) + ' for everything else.';
+          rec = maxSafeAdd > 0
+            ? 'To stay in the Safe range (<= 35%), keep the new EMI at or below Rs. ' + fmtAmt(maxSafeAdd) + '.'
+            : 'Current EMIs already exceed 35% of income. Avoid new debt until existing EMIs drop.';
+        } else {
+          verdictEl.textContent = 'AVOID';
+          verdictEl.style.color = 'var(--error)';
+          barEl.style.background = 'var(--error)';
+          if (cur >= income) {
+            reason = 'Existing EMIs alone are ' + fmtPct((cur / income) * 100) + '% of income. Total reaches ' + fmtPct(ratio) + '% (shortfall of Rs. ' + fmtAmt(Math.abs(remaining)) + '/mo).';
+          } else if (remaining < 0) {
+            reason = 'Total EMIs reach ' + fmtPct(ratio) + '% of monthly income, exceeding earnings by Rs. ' + fmtAmt(Math.abs(remaining)) + '/month.';
+          } else {
+            reason = 'Total EMIs reach ' + fmtPct(ratio) + '% of monthly income (above 50%), leaving only Rs. ' + fmtAmt(remaining) + '/month.';
+          }
+          rec = maxSafeAdd > 0
+            ? 'Avoid this EMI for now. Aim for a new EMI under Rs. ' + fmtAmt(maxSafeAdd) + ' for a Safe budget.'
+            : 'Hold off on new borrowing and reduce existing EMIs below 35% of income first.';
+        }
+
+        document.getElementById('loanReason').textContent = reason;
+        document.getElementById('loanRec').textContent = rec;
+      }
+
+      [loanIncome, loanCurrent, loanProposed].forEach(el => el.addEventListener('input', updateLoanSim));
+      updateLoanSim();
+    })();
+  </script>
+</body>
+</html>

@@ -4,6 +4,8 @@ A simple, rule-based Java console application that helps first-time borrowers, s
 
 > **Disclaimer:** This prototype uses user-entered data and rule-based logic. It does **not** fetch credit bureau reports, calculate a CIBIL score, or guarantee score improvement.
 
+> **Interactive Presentation & Live Simulator:** Open [`docs/presentation.html`](docs/presentation.html) in any browser (download or view via GitHub Pages) for a **7-slide walkthrough** covering the problem, architecture flow diagram, scoring logic, **live interactive simulators** (Credit Assessment + Loan Affordability), edge cases, and roadmap — plus a **Print / Save PDF** button.
+
 ## Features
 
 - **Input validation** for credit card limit/usage, missed payments, account age, running loan status, and recent applications.
@@ -62,6 +64,8 @@ flowchart TD
 ```text
 credit-score-assistant/
 ├── README.md
+├── docs/
+│   └── presentation.html               # Standalone 7-slide deck & live simulator
 └── src/com/creditassistant/
     ├── Main.java                       # Interactive CLI menu & user prompts
     ├── model/
