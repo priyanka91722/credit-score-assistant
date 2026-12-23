@@ -231,3 +231,4 @@ DISCLAIMER: This check uses simple FOIR thresholds (<=35% Safe, 35-50%
             personal expenses.
 ============================================================================
 ```
+
